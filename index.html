@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sazón, recetas en 3D</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;800&display=swap"
+    />
+    <!-- Todo el diseño está en este archivo -->
+    <link rel="stylesheet" href="estilos.css" />
+  </head>
+  <body>
+    <!-- ENCABEZADO: nombre de la página y menú -->
+    <header>
+      <div class="in">
+        <a class="marca" href="#inicio">Sazón</a>
+        <nav><a href="#recetas">Recetas</a><a href="#favoritas">Favoritas</a><a href="#agregar">Agregar</a></nav>
+      </div>
+    </header>
+
+    <main id="casa">
+      <!-- PORTADA: el JavaScript dibuja el platillo dentro de canvas -->
+      <section class="hero" id="inicio">
+        <svg class="picado" id="picado" aria-hidden="true" preserveAspectRatio="xMidYMin slice"></svg>
+        <div class="in">
+          <div>
+            <h1>Recetas para cocinar en casa</h1>
+            <p>Gira cada platillo en 3D, ajusta las porciones y sigue los pasos con temporizador.</p>
+            <a class="btn pri" href="#recetas">Ver las recetas</a>
+          </div>
+          <div>
+            <div class="vista"><canvas id="hc" role="img" aria-label="Platillo en 3D, arrastra para girarlo"></canvas></div>
+            <div class="pie">
+              <button class="red" id="h-ant" aria-label="Platillo anterior">
+                <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+              </button>
+              <div><b id="h-n">Cargando platillos…</b><a id="h-a" href="#recetas">Ver receta</a></div>
+              <button class="red" id="h-sig" aria-label="Platillo siguiente">
+                <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTA DE RECETAS: las tarjetas se ponen dentro de id="reja" -->
+      <section id="recetas">
+        <div class="in">
+          <h2 id="r-tit">Todas las recetas</h2>
+          <div class="filtros">
+            <div class="busca">
+              <input
+                id="q"
+                type="search"
+                placeholder="Busca un platillo o ingrediente"
+                aria-label="Buscar por platillo o ingrediente"
+              /><select id="tiempo" aria-label="Tiempo máximo">
+                <option value="999">Cualquier tiempo</option>
+                <option value="20">Hasta 20 min</option>
+                <option value="45">Hasta 45 min</option>
+                <option value="90">Hasta 90 min</option>
+              </select>
+            </div>
+            <div class="chips" id="chips"></div>
+            <p class="dat" id="cuenta" role="status"></p>
+          </div>
+          <div class="reja" id="reja"></div>
+        </div>
+      </section>
+
+      <!-- FORMULARIO: agrega tu propia receta -->
+      <section id="agregar">
+        <div class="in">
+          <div>
+            <h2 id="f-tit">Agrega tu receta</h2>
+            <form id="forma">
+              <input type="hidden" id="f-id" />
+              <label>Nombre<input id="f-n" required maxlength="60" placeholder="Mole de olla" /></label>
+              <label class="m3">Categoría<select id="f-c"></select></label
+              ><label class="m3"
+                >Dificultad<select id="f-d">
+                  <option>Fácil</option>
+                  <option>Media</option>
+                  <option>Laboriosa</option>
+                </select></label
+              >
+              <label class="m3">Minutos<input id="f-t" type="number" min="1" max="900" value="30" required /></label
+              ><label class="m3">Porciones<input id="f-p" type="number" min="1" max="60" value="4" required /></label>
+              <label>Descripción<input id="f-x" maxlength="160" placeholder="Qué la hace especial" /></label>
+              <label
+                >Ingredientes<small>Uno por línea, con la cantidad al principio: 2 tazas de arroz</small
+                ><textarea id="f-i" required maxlength="4000"></textarea>
+              </label>
+              <label
+                >Pasos<small>Uno por línea. Si escribes “10 min”, el paso tendrá temporizador.</small
+                ><textarea id="f-s" required maxlength="6000"></textarea>
+              </label>
+              <label class="m3">Platillo en 3D<select id="f-m"></select></label
+              ><label class="m3">Color principal<input id="f-k" type="color" value="#a62a12" /></label>
+              <div class="acc">
+                <button class="btn pri" id="f-ok">Guardar receta</button
+                ><button class="btn sec" type="button" id="f-no" hidden>Cancelar edición</button
+                ><span id="f-msg" role="status"></span>
+              </div>
+            </form>
+          </div>
+          <div class="prev">
+            <canvas class="giro" id="pc" role="img" aria-label="Vista previa en 3D"></canvas><b id="p-n">Tu receta</b>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RECETA ABIERTA: se llena al elegir una receta -->
+    <main id="receta" hidden></main>
+    <div id="reloj" aria-live="polite"></div>
+    <!-- PIE DE PÁGINA -->
+    <footer>
+      <div class="in">
+        <a class="marca" href="#inicio" style="margin: 0">Sazón</a>
+        <p>Los tiempos son aproximados y dependen de tu estufa. Revisa los ingredientes si alguien en casa tiene alergias.</p>
+      </div>
+    </footer>
+    <!-- PROGRAMAS: el orden importa -->
+    <!-- 1. Three.js, la librería que dibuja en 3D -->
+    <script src="three.min.js"></script>
+    <!-- 2. La lista de recetas: aquí puedes agregar o cambiar -->
+    <script src="recetas.js"></script>
+    <!-- 3. Los platillos en 3D -->
+    <script src="platillos.js"></script>
+    <!-- 4. Buscador, porciones, temporizadores y formulario -->
+    <script src="app.js"></script>
+  </body>
+</html>
